@@ -1,8 +1,11 @@
 import httpx
+import logging
 from typing import Optional
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
 from app.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class BlueskyPlatform(BasePlatform):
@@ -86,8 +89,8 @@ class BlueskyPlatform(BasePlatform):
                 self._access_token = data.get("accessJwt")
                 self._did = data.get("did")
                 return True
-        except Exception:
-            pass
+        except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as e:
+            logger.debug(f"Failed to create Bluesky session: {e}")
         return False
 
     def _create_facets(self, text: str, url: str) -> list:

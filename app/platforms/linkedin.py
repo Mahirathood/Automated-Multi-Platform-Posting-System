@@ -1,8 +1,11 @@
 import httpx
+import logging
 from typing import Optional
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
 from app.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class LinkedInPlatform(BasePlatform):
@@ -75,8 +78,8 @@ class LinkedInPlatform(BasePlatform):
             if response.status_code == 200:
                 data = response.json()
                 return f"urn:li:person:{data.get('sub')}"
-        except Exception:
-            pass
+        except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as e:
+            logger.debug(f"Failed to get LinkedIn person URN: {e}")
         return None
 
     def _is_configured(self) -> bool:

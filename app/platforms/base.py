@@ -8,7 +8,18 @@ import httpx
 class BasePlatform(ABC):
     def __init__(self, name: str):
         self.name = name
-        self.client = httpx.AsyncClient(timeout=30.0)
+        self._client: Optional[httpx.AsyncClient] = None
+        self._limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
+
+    @property
+    def client(self) -> httpx.AsyncClient:
+        if self._client is None or self._client.is_closed:
+            self._client = httpx.AsyncClient(
+                timeout=30.0,
+                follow_redirects=False,
+                limits=self._limits,
+            )
+        return self._client
 
     @abstractmethod
     async def post(self, message: str) -> PlatformResult:
@@ -33,4 +44,6 @@ class BasePlatform(ABC):
         )
 
     async def close(self):
-        await self.client.aclose()
+        if self._client and not self._client.is_closed:
+            await self._client.aclose()
+            self._client = None

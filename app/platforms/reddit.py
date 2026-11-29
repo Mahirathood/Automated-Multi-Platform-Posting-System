@@ -1,8 +1,11 @@
 import httpx
+import logging
 from typing import Optional
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
 from app.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class RedditPlatform(BasePlatform):
@@ -92,8 +95,8 @@ class RedditPlatform(BasePlatform):
                 token_data = response.json()
                 self._access_token = token_data.get("access_token")
                 return self._access_token
-        except Exception:
-            pass
+        except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as e:
+            logger.debug(f"Failed to get Reddit access token: {e}")
         return None
 
     def _is_configured(self) -> bool:

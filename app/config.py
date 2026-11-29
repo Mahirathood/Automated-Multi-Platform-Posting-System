@@ -1,14 +1,25 @@
 import os
 from functools import lru_cache
 from typing import Optional
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Automated Multi-Platform Posting System"
+    app_name: str = "AI-Powered Multi-Platform Prospect Discovery API"
     debug: bool = True
-    host: str = "0.0.0.0"
+    host: str = "0.0.0.0"  # nosec B104 - standard for containerized apps
     port: int = 4000
+    cors_origins: Optional[list[str]] = None
+
+    llm_provider: str = "gemini"
+    gemini_api_key: Optional[str] = None
+    openai_api_key: Optional[str] = None
+    anthropic_api_key: Optional[str] = None
+    llm_model: str = "gemini-1.5-flash"
+
+    google_search_api_key: Optional[str] = None
+    google_search_cx: Optional[str] = None
+    serpapi_key: Optional[str] = None
 
     twitter_api_key: Optional[str] = None
     twitter_api_secret: Optional[str] = None
@@ -42,10 +53,13 @@ class Settings(BaseSettings):
     bluesky_identifier: Optional[str] = None
     bluesky_password: Optional[str] = None
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        extra = "ignore"
+    youtube_api_key: Optional[str] = None
+
+    model_config = SettingsConfigDict(
+        env_file = ".env",
+        env_file_encoding = "utf-8",
+        extra = "ignore",
+    )
 
 
 @lru_cache()

@@ -1,8 +1,12 @@
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from app.schemas import PostRequest, PostResponse, PlatformResult
+from app.schemas import (
+    PostRequest, PostResponse, PlatformResult,
+    ProspectDiscoveryRequest, ProspectDiscoveryResponse
+)
 from app.services.posting_service import PostingService
+from app.services.prospect_service import ProspectService
 from app.config import get_settings
 import logging
 
@@ -11,28 +15,31 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 posting_service = PostingService()
+prospect_service = ProspectService()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Starting Automated Multi-Platform Posting System")
-    logger.info(f"Configured platforms: {posting_service.get_configured_platforms()}")
+    logger.info("Starting AI-Powered Multi-Platform Prospect Discovery API")
+    logger.info(f"Configured posting platforms: {posting_service.get_configured_platforms()}")
     yield
     logger.info("Shutting down...")
 
 
 app = FastAPI(
     title=settings.app_name,
-    description="Automatically publishes messages across multiple third-party platforms via their APIs",
+    description="AI-Powered Multi-Platform Prospect Discovery API - Discovers prospects across multiple platforms using LLM-powered query understanding",
     version="1.0.0",
     lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc"
 )
 
+cors_origins = settings.cors_origins if hasattr(settings, 'cors_origins') and settings.cors_origins else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -42,17 +49,39 @@ app.add_middleware(
 @app.get("/")
 async def root():
     return {
-        "message": "Automated Multi-Platform Posting System",
+        "message": "AI-Powered Multi-Platform Prospect Discovery API",
         "version": "1.0.0",
         "docs": "/docs",
-        "configured_platforms": posting_service.get_configured_platforms(),
-        "all_platforms": posting_service.get_all_platforms()
+        "endpoints": {
+            "prospect_discovery": "POST /prospect-discovery",
+            "posting": "POST /posting",
+            "health": "GET /health"
+        }
     }
 
 
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": settings.app_name}
+
+
+@app.post("/prospect-discovery", response_model=ProspectDiscoveryResponse, status_code=status.HTTP_200_OK)
+async def discover_prospects(request: ProspectDiscoveryRequest):
+    try:
+        logger.info(f"Received prospect discovery request: {request.query[:100]}...")
+
+        response = await prospect_service.discover_prospects(request)
+
+        return response
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error processing prospect discovery request: {str(e)}", exc_info=settings.debug)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error" if not settings.debug else f"Internal server error: {str(e)}"
+        )
 
 
 @app.post("/posting", response_model=PostResponse, status_code=status.HTTP_200_OK)
@@ -69,11 +98,13 @@ async def post_message(request: PostRequest):
             results=results
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error processing posting request: {str(e)}")
+        logger.error(f"Error processing posting request: {str(e)}", exc_info=settings.debug)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail="Internal server error" if not settings.debug else f"Internal server error: {str(e)}"
         )
 
 

@@ -53,7 +53,10 @@ class PostingService:
                 processed_results.append(result)
 
         for platform in self.platforms:
-            await platform.close()
+            try:
+                await platform.close()
+            except Exception:
+                pass
 
         return processed_results
 

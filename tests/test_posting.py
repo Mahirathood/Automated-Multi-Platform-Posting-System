@@ -127,7 +127,7 @@ def test_mock_platform_success():
     assert result.status == "success"
     assert result.posted_url is not None
     assert result.public_access is True
-    platform.close()
+    asyncio.run(platform.close())
 
 
 def test_mock_platform_failure():
@@ -136,7 +136,7 @@ def test_mock_platform_failure():
     result = asyncio.run(platform.post("Test message https://example.com"))
     assert result.status == "failed"
     assert result.error == "Mock error"
-    platform.close()
+    asyncio.run(platform.close())
 
 
 if __name__ == "__main__":

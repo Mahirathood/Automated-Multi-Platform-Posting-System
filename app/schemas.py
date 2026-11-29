@@ -32,3 +32,53 @@ class PlatformResult(BaseModel):
 class PostResponse(BaseModel):
     success: bool
     results: List[PlatformResult]
+
+
+class SocialLink(BaseModel):
+    platform: str
+    link: str
+
+
+class Prospect(BaseModel):
+    name: str
+    location: Optional[str] = None
+    social_link: List[SocialLink] = Field(default_factory=list)
+
+
+class ProspectDiscoveryRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=500, description="Natural language prospect discovery query")
+
+
+class ProspectDiscoveryResponse(BaseModel):
+    success: bool
+    query: str
+    total_prospects: int
+    prospects: List[Prospect]
+
+
+class QueryUnderstanding(BaseModel):
+    interest: str
+    audience: str
+    location: dict
+    target_type: str = "individual"
+
+
+class SearchResult(BaseModel):
+    platform: str
+    title: str
+    url: str
+    snippet: Optional[str] = None
+    raw_data: Optional[dict] = None
+
+
+class ExtractedProfile(BaseModel):
+    name: str
+    platform: str
+    profile_url: str
+    location: Optional[str] = None
+    bio: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    whatsapp: Optional[str] = None
+    confidence: float = 0.0
+    raw_data: Optional[dict] = None
