@@ -1,7 +1,7 @@
 import logging
-from typing import List
+
+from app.schemas import Prospect, QueryUnderstanding
 from app.services.llm_service import LLMService
-from app.schemas import Prospect, QueryUnderstanding, ExtractedProfile
 
 logger = logging.getLogger(__name__)
 
@@ -13,9 +13,9 @@ class RelevanceService:
 
     async def filter_relevant_prospects(
         self, 
-        prospects: List[Prospect], 
+        prospects: list[Prospect], 
         understanding: QueryUnderstanding
-    ) -> List[Prospect]:
+    ) -> list[Prospect]:
         if not prospects:
             return []
         
@@ -56,7 +56,7 @@ class RelevanceService:
         score = await self.llm_service.classify_relevance(query, profile_data)
         return score
 
-    def _extract_bio_from_links(self, social_links: List) -> str:
+    def _extract_bio_from_links(self, social_links: list) -> str:
         bios = []
         for link in social_links:
             if link.platform not in ["Email", "Phone", "WhatsApp"]:

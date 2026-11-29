@@ -1,9 +1,10 @@
-import httpx
 import logging
-from typing import Optional
+
+import httpx
+
+from app.config import get_settings
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
-from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,7 @@ class RedditPlatform(BasePlatform):
         self.settings = get_settings()
         self.base_url = "https://oauth.reddit.com"
         self.auth_url = "https://www.reddit.com/api/v1/access_token"
-        self._access_token: Optional[str] = None
+        self._access_token: str | None = None
 
     async def post(self, message: str) -> PlatformResult:
         if not self._is_configured():
@@ -67,11 +68,11 @@ class RedditPlatform(BasePlatform):
                 return self._create_result(status="failed", error=f"HTTP {response.status_code}: {error_msg}")
 
         except httpx.RequestError as e:
-            return self._create_result(status="failed", error=f"Network error: {str(e)}")
+            return self._create_result(status="failed", error=f"Network error: {e!s}")
         except Exception as e:
-            return self._create_result(status="failed", error=f"Unexpected error: {str(e)}")
+            return self._create_result(status="failed", error=f"Unexpected error: {e!s}")
 
-    async def _get_access_token(self) -> Optional[str]:
+    async def _get_access_token(self) -> str | None:
         if self._access_token:
             return self._access_token
 

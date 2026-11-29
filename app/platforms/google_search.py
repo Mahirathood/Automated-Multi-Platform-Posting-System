@@ -1,8 +1,8 @@
 import logging
-from typing import List, Optional
+
+from app.config import get_settings
 from app.platforms.search_base import BaseSearchPlatform
 from app.schemas import SearchResult
-from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -14,13 +14,13 @@ class GoogleSearchPlatform(BaseSearchPlatform):
         self.use_serpapi = bool(self.settings.serpapi_key)
         self.base_url = "https://www.googleapis.com/customsearch/v1" if not self.use_serpapi else "https://serpapi.com/search"
 
-    async def search(self, query: str, location: dict, max_results: int = 10) -> List[SearchResult]:
+    async def search(self, query: str, location: dict, max_results: int = 10) -> list[SearchResult]:
         if self.use_serpapi:
             return await self._search_serpapi(query, location, max_results)
         else:
             return await self._search_custom_search(query, location, max_results)
 
-    async def _search_custom_search(self, query: str, location: dict, max_results: int) -> List[SearchResult]:
+    async def _search_custom_search(self, query: str, location: dict, max_results: int) -> list[SearchResult]:
         if not self.settings.google_search_api_key or not self.settings.google_search_cx:
             logger.warning("Google Custom Search API not configured")
             return []
@@ -55,7 +55,7 @@ class GoogleSearchPlatform(BaseSearchPlatform):
             logger.error(f"Google Custom Search failed: {e}")
             return []
 
-    async def _search_serpapi(self, query: str, location: dict, max_results: int) -> List[SearchResult]:
+    async def _search_serpapi(self, query: str, location: dict, max_results: int) -> list[SearchResult]:
         location_str = self._build_location_query(location)
         full_query = f"{query} {location_str}".strip()
 

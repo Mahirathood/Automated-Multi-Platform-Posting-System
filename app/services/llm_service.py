@@ -1,6 +1,6 @@
 import json
 import logging
-from typing import Optional
+
 from app.config import get_settings
 from app.schemas import QueryUnderstanding
 
@@ -83,7 +83,7 @@ class LLMService:
             self.client = None
             logger.warning(f"Unknown LLM provider: {self.provider}")
 
-    async def understand_query(self, query: str) -> Optional[QueryUnderstanding]:
+    async def understand_query(self, query: str) -> QueryUnderstanding | None:
         if not self.client:
             logger.error("LLM client not initialized")
             return None
@@ -122,10 +122,10 @@ class LLMService:
             data = json.loads(text)
             return QueryUnderstanding(**data)
 
-        except json.JSONDecodeError as e:
+        except json.JSONDecodeError:
             logger.error("Failed to parse LLM JSON response")
             return None
-        except Exception as e:
+        except Exception:
             logger.error("LLM query understanding failed")
             return None
 

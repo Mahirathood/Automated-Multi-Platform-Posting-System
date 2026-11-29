@@ -1,9 +1,10 @@
+import hashlib
 import logging
 import re
-import hashlib
-from typing import List, Dict, Optional
 from collections import defaultdict
+
 from rapidfuzz import fuzz
+
 from app.schemas import ExtractedProfile, Prospect, SocialLink
 
 logger = logging.getLogger(__name__)
@@ -14,7 +15,7 @@ class DeduplicationService:
         self.name_threshold = name_threshold
         self.contact_threshold = contact_threshold
 
-    def deduplicate(self, profiles: List[ExtractedProfile]) -> List[Prospect]:
+    def deduplicate(self, profiles: list[ExtractedProfile]) -> list[Prospect]:
         if not profiles:
             return []
         
@@ -33,9 +34,9 @@ class DeduplicationService:
 
     def _get_profile_hash(self, profile: ExtractedProfile) -> str:
         data = f"{profile.name}|{profile.platform}|{profile.profile_url}"
-        return hashlib.md5(data.encode()).hexdigest()[:16]
+        return hashlib.sha256(data.encode(), usedforsecurity=False).hexdigest()[:16]
 
-    def _group_by_exact_contact(self, profiles: List[ExtractedProfile]) -> Dict[str, List[ExtractedProfile]]:
+    def _group_by_exact_contact(self, profiles: list[ExtractedProfile]) -> dict[str, list[ExtractedProfile]]:
         contact_groups = defaultdict(list)
         no_contact_profiles = []
         
@@ -51,7 +52,7 @@ class DeduplicationService:
         
         return dict(contact_groups)
 
-    def _get_contact_key(self, profile: ExtractedProfile) -> Optional[str]:
+    def _get_contact_key(self, profile: ExtractedProfile) -> str | None:
         if profile.email:
             return f"email:{profile.email.lower()}"
         if profile.phone:
@@ -60,7 +61,7 @@ class DeduplicationService:
             return f"whatsapp:{profile.whatsapp}"
         return None
 
-    def _merge_by_name_similarity(self, groups: Dict[str, List[ExtractedProfile]]) -> List[List[ExtractedProfile]]:
+    def _merge_by_name_similarity(self, groups: dict[str, list[ExtractedProfile]]) -> list[list[ExtractedProfile]]:
         group_list = list(groups.values())
         merged = []
         used = set()
@@ -84,7 +85,7 @@ class DeduplicationService:
         
         return merged
 
-    def _groups_similar(self, group1: List[ExtractedProfile], group2: List[ExtractedProfile]) -> bool:
+    def _groups_similar(self, group1: list[ExtractedProfile], group2: list[ExtractedProfile]) -> bool:
         for p1 in group1:
             for p2 in group2:
                 if self._profiles_similar(p1, p2):
@@ -106,7 +107,7 @@ class DeduplicationService:
         
         return False
 
-    def _create_prospects(self, groups: List[List[ExtractedProfile]]) -> List[Prospect]:
+    def _create_prospects(self, groups: list[list[ExtractedProfile]]) -> list[Prospect]:
         prospects = []
         
         for group in groups:

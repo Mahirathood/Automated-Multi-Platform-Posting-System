@@ -1,9 +1,10 @@
-import httpx
 import logging
-from typing import Optional
+
+import httpx
+
+from app.config import get_settings
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
-from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -65,11 +66,11 @@ class LinkedInPlatform(BasePlatform):
                 return self._create_result(status="failed", error=error_msg)
 
         except httpx.RequestError as e:
-            return self._create_result(status="failed", error=f"Network error: {str(e)}")
+            return self._create_result(status="failed", error=f"Network error: {e!s}")
         except Exception as e:
-            return self._create_result(status="failed", error=f"Unexpected error: {str(e)}")
+            return self._create_result(status="failed", error=f"Unexpected error: {e!s}")
 
-    async def _get_person_urn(self, headers: dict) -> Optional[str]:
+    async def _get_person_urn(self, headers: dict) -> str | None:
         try:
             response = await self.client.get(
                 f"{self.base_url}/userinfo",

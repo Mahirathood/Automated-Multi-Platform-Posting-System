@@ -1,8 +1,8 @@
 import logging
-from typing import List
+
+from app.config import get_settings
 from app.platforms.search_base import BaseSearchPlatform
 from app.schemas import SearchResult
-from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +13,7 @@ class YouTubeSearchPlatform(BaseSearchPlatform):
         self.settings = get_settings()
         self.use_serpapi = bool(self.settings.serpapi_key)
 
-    async def search(self, query: str, location: dict, max_results: int = 10) -> List[SearchResult]:
+    async def search(self, query: str, location: dict, max_results: int = 10) -> list[SearchResult]:
         if self.settings.youtube_api_key:
             return await self._search_youtube_api(query, location, max_results)
         elif self.use_serpapi:
@@ -21,7 +21,7 @@ class YouTubeSearchPlatform(BaseSearchPlatform):
         else:
             return await self._search_google_site(query, location, max_results)
 
-    async def _search_youtube_api(self, query: str, location: dict, max_results: int) -> List[SearchResult]:
+    async def _search_youtube_api(self, query: str, location: dict, max_results: int) -> list[SearchResult]:
         location_str = self._build_location_query(location)
         full_query = f"{query} {location_str}".strip()
 
@@ -59,7 +59,7 @@ class YouTubeSearchPlatform(BaseSearchPlatform):
             logger.error(f"YouTube API search failed: {e}")
             return []
 
-    async def _search_google_site(self, query: str, location: dict, max_results: int) -> List[SearchResult]:
+    async def _search_google_site(self, query: str, location: dict, max_results: int) -> list[SearchResult]:
         if not self.settings.google_search_api_key or not self.settings.google_search_cx:
             logger.warning("Google Custom Search API not configured for YouTube search")
             return []
@@ -94,7 +94,7 @@ class YouTubeSearchPlatform(BaseSearchPlatform):
             logger.error(f"YouTube search via Google failed: {e}")
             return []
 
-    async def _search_serpapi(self, query: str, location: dict, max_results: int) -> List[SearchResult]:
+    async def _search_serpapi(self, query: str, location: dict, max_results: int) -> list[SearchResult]:
         location_str = self._build_location_query(location)
         site_query = f"{query} {location_str} site:youtube.com/channel OR site:youtube.com/c OR site:youtube.com/@".strip()
 

@@ -1,6 +1,5 @@
-import os
 from functools import lru_cache
-from typing import Optional
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,51 +8,51 @@ class Settings(BaseSettings):
     debug: bool = True
     host: str = "0.0.0.0"  # nosec B104 - standard for containerized apps
     port: int = 4000
-    cors_origins: Optional[list[str]] = None
+    cors_origins: list[str] | None = None
 
     llm_provider: str = "gemini"
-    gemini_api_key: Optional[str] = None
-    openai_api_key: Optional[str] = None
-    anthropic_api_key: Optional[str] = None
+    gemini_api_key: str | None = None
+    openai_api_key: str | None = None
+    anthropic_api_key: str | None = None
     llm_model: str = "gemini-1.5-flash"
 
-    google_search_api_key: Optional[str] = None
-    google_search_cx: Optional[str] = None
-    serpapi_key: Optional[str] = None
+    google_search_api_key: str | None = None
+    google_search_cx: str | None = None
+    serpapi_key: str | None = None
 
-    twitter_api_key: Optional[str] = None
-    twitter_api_secret: Optional[str] = None
-    twitter_access_token: Optional[str] = None
-    twitter_access_token_secret: Optional[str] = None
-    twitter_bearer_token: Optional[str] = None
+    twitter_api_key: str | None = None
+    twitter_api_secret: str | None = None
+    twitter_access_token: str | None = None
+    twitter_access_token_secret: str | None = None
+    twitter_bearer_token: str | None = None
 
-    linkedin_client_id: Optional[str] = None
-    linkedin_client_secret: Optional[str] = None
-    linkedin_access_token: Optional[str] = None
+    linkedin_client_id: str | None = None
+    linkedin_client_secret: str | None = None
+    linkedin_access_token: str | None = None
 
-    facebook_app_id: Optional[str] = None
-    facebook_app_secret: Optional[str] = None
-    facebook_access_token: Optional[str] = None
-    facebook_page_id: Optional[str] = None
+    facebook_app_id: str | None = None
+    facebook_app_secret: str | None = None
+    facebook_access_token: str | None = None
+    facebook_page_id: str | None = None
 
-    reddit_client_id: Optional[str] = None
-    reddit_client_secret: Optional[str] = None
-    reddit_username: Optional[str] = None
-    reddit_password: Optional[str] = None
-    reddit_user_agent: Optional[str] = None
+    reddit_client_id: str | None = None
+    reddit_client_secret: str | None = None
+    reddit_username: str | None = None
+    reddit_password: str | None = None
+    reddit_user_agent: str | None = None
 
-    telegram_bot_token: Optional[str] = None
-    telegram_chat_id: Optional[str] = None
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
 
-    discord_webhook_url: Optional[str] = None
+    discord_webhook_url: str | None = None
 
-    mastodon_instance_url: Optional[str] = None
-    mastodon_access_token: Optional[str] = None
+    mastodon_instance_url: str | None = None
+    mastodon_access_token: str | None = None
 
-    bluesky_identifier: Optional[str] = None
-    bluesky_password: Optional[str] = None
+    bluesky_identifier: str | None = None
+    bluesky_password: str | None = None
 
-    youtube_api_key: Optional[str] = None
+    youtube_api_key: str | None = None
 
     model_config = SettingsConfigDict(
         env_file = ".env",
@@ -62,6 +61,6 @@ class Settings(BaseSettings):
     )
 
 
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
     return Settings()

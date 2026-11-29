@@ -1,16 +1,15 @@
-import asyncio
 import logging
-from typing import List, Dict
+
+from app.platforms.email_search import EmailSearchPlatform
+from app.platforms.facebook_search import FacebookSearchPlatform
 from app.platforms.google_search import GoogleSearchPlatform
+from app.platforms.instagram_search import InstagramSearchPlatform
 from app.platforms.linkedin_search import LinkedInSearchPlatform
+from app.platforms.threads_search import ThreadsSearchPlatform
+from app.platforms.whatsapp_search import WhatsAppSearchPlatform
 from app.platforms.x_search import XSearchPlatform
 from app.platforms.youtube_search import YouTubeSearchPlatform
-from app.platforms.instagram_search import InstagramSearchPlatform
-from app.platforms.facebook_search import FacebookSearchPlatform
-from app.platforms.whatsapp_search import WhatsAppSearchPlatform
-from app.platforms.threads_search import ThreadsSearchPlatform
-from app.platforms.email_search import EmailSearchPlatform
-from app.schemas import SearchResult, QueryUnderstanding
+from app.schemas import QueryUnderstanding, SearchResult
 
 logger = logging.getLogger(__name__)
 
@@ -32,9 +31,9 @@ class SearchService:
     async def search_all_platforms(
         self, 
         understanding: QueryUnderstanding, 
-        enabled_platforms: List[str] = None,
+        enabled_platforms: list[str] = None,
         max_results_per_platform: int = 10
-    ) -> Dict[str, List[SearchResult]]:
+    ) -> dict[str, list[SearchResult]]:
         
         if enabled_platforms is None:
             enabled_platforms = list(self.platforms.keys())
@@ -51,7 +50,7 @@ class SearchService:
             try:
                 results[platform_name] = await task
                 logger.info(f"Platform {platform_name}: found {len(results[platform_name])} results")
-            except Exception as e:
+            except Exception:
                 logger.error(f"Platform {platform_name} search failed")
                 results[platform_name] = []
         

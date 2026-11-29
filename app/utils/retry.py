@@ -1,13 +1,15 @@
 import asyncio
 import logging
+import secrets
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable, TypeVar, Tuple, Type
+from typing import TypeVar
 
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
 
-DEFAULT_RETRIABLE_EXCEPTIONS: Tuple[Type[Exception], ...] = (
+DEFAULT_RETRIABLE_EXCEPTIONS: tuple[type[Exception], ...] = (
     ConnectionError,
     TimeoutError,
     IOError,
@@ -20,7 +22,7 @@ def async_retry(
     max_delay: float = 30.0,
     exponential_base: float = 2.0,
     jitter: bool = True,
-    retriable_exceptions: Tuple[Type[Exception], ...] = DEFAULT_RETRIABLE_EXCEPTIONS,
+    retriable_exceptions: tuple[type[Exception], ...] = DEFAULT_RETRIABLE_EXCEPTIONS,
 ) -> Callable[[Callable[..., T]], Callable[..., T]]:
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
         @wraps(func)
@@ -41,8 +43,7 @@ def async_retry(
                     
                     actual_delay = delay
                     if jitter:
-                        import random
-                        actual_delay = delay * (0.5 + random.random())
+                        actual_delay = delay * (0.5 + secrets.randbelow(1000) / 1000)
                     
                     logger.debug(
                         f"Attempt {attempt}/{max_attempts} failed for {func.__name__}: {e}. "

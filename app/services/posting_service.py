@@ -1,17 +1,20 @@
-from typing import List
 import asyncio
+import logging
+
+from app.config import get_settings
 from app.platforms import (
-    TwitterPlatform,
-    LinkedInPlatform,
+    BlueskyPlatform,
+    DiscordPlatform,
     FacebookPlatform,
+    LinkedInPlatform,
+    MastodonPlatform,
     RedditPlatform,
     TelegramPlatform,
-    DiscordPlatform,
-    MastodonPlatform,
-    BlueskyPlatform,
+    TwitterPlatform,
 )
 from app.schemas import PlatformResult
-from app.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class PostingService:
@@ -19,7 +22,7 @@ class PostingService:
         self.settings = get_settings()
         self.platforms = self._initialize_platforms()
 
-    def _initialize_platforms(self) -> List:
+    def _initialize_platforms(self) -> list:
         return [
             TwitterPlatform(),
             LinkedInPlatform(),
@@ -31,7 +34,7 @@ class PostingService:
             BlueskyPlatform(),
         ]
 
-    async def post_to_all_platforms(self, message: str) -> List[PlatformResult]:
+    async def post_to_all_platforms(self, message: str) -> list[PlatformResult]:
         tasks = [platform.post(message) for platform in self.platforms]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -46,7 +49,7 @@ class PostingService:
                         public_access=False,
                         date=None,
                         time=None,
-                        error=f"Exception: {str(result)}"
+                        error=f"Exception: {result!s}"
                     )
                 )
             else:
@@ -55,13 +58,13 @@ class PostingService:
         for platform in self.platforms:
             try:
                 await platform.close()
-            except Exception:
-                pass
+            except Exception as e:
+                logger.debug(f"Error closing platform {platform.name}: {e}")
 
         return processed_results
 
-    def get_configured_platforms(self) -> List[str]:
+    def get_configured_platforms(self) -> list[str]:
         return [p.name for p in self.platforms if p._is_configured()]
 
-    def get_all_platforms(self) -> List[str]:
+    def get_all_platforms(self) -> list[str]:
         return [p.name for p in self.platforms]

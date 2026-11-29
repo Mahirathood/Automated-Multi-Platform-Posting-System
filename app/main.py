@@ -1,14 +1,18 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
+
+from app.config import get_settings
 from app.schemas import (
-    PostRequest, PostResponse, PlatformResult,
-    ProspectDiscoveryRequest, ProspectDiscoveryResponse
+    PostRequest,
+    PostResponse,
+    ProspectDiscoveryRequest,
+    ProspectDiscoveryResponse,
 )
 from app.services.posting_service import PostingService
 from app.services.prospect_service import ProspectService
-from app.config import get_settings
-import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -77,10 +81,10 @@ async def discover_prospects(request: ProspectDiscoveryRequest):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error processing prospect discovery request: {str(e)}", exc_info=settings.debug)
+        logger.error(f"Error processing prospect discovery request: {e!s}", exc_info=settings.debug)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Internal server error" if not settings.debug else f"Internal server error: {str(e)}"
+            detail="Internal server error" if not settings.debug else f"Internal server error: {e!s}"
         )
 
 
@@ -101,10 +105,10 @@ async def post_message(request: PostRequest):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error processing posting request: {str(e)}", exc_info=settings.debug)
+        logger.error(f"Error processing posting request: {e!s}", exc_info=settings.debug)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Internal server error" if not settings.debug else f"Internal server error: {str(e)}"
+            detail="Internal server error" if not settings.debug else f"Internal server error: {e!s}"
         )
 
 

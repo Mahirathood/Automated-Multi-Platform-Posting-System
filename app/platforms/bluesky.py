@@ -1,9 +1,10 @@
-import httpx
 import logging
-from typing import Optional
+
+import httpx
+
+from app.config import get_settings
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
-from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -13,8 +14,8 @@ class BlueskyPlatform(BasePlatform):
         super().__init__("Bluesky")
         self.settings = get_settings()
         self.base_url = "https://bsky.social/xrpc"
-        self._access_token: Optional[str] = None
-        self._did: Optional[str] = None
+        self._access_token: str | None = None
+        self._did: str | None = None
 
     async def post(self, message: str) -> PlatformResult:
         if not self._is_configured():
@@ -66,9 +67,9 @@ class BlueskyPlatform(BasePlatform):
                 return self._create_result(status="failed", error=f"HTTP {response.status_code}: {error_msg}")
 
         except httpx.RequestError as e:
-            return self._create_result(status="failed", error=f"Network error: {str(e)}")
+            return self._create_result(status="failed", error=f"Network error: {e!s}")
         except Exception as e:
-            return self._create_result(status="failed", error=f"Unexpected error: {str(e)}")
+            return self._create_result(status="failed", error=f"Unexpected error: {e!s}")
 
     async def _authenticate(self) -> bool:
         if self._access_token:

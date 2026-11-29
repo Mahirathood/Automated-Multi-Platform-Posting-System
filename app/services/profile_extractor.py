@@ -1,17 +1,17 @@
 import logging
 import re
-import hashlib
-from typing import List, Optional
-from bs4 import BeautifulSoup
+
 import httpx
-from app.schemas import SearchResult, ExtractedProfile
+from bs4 import BeautifulSoup
+
+from app.schemas import ExtractedProfile, SearchResult
 
 logger = logging.getLogger(__name__)
 
 
 class ProfileExtractor:
     def __init__(self):
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
         self.email_platform = None
         self._limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
 
@@ -25,7 +25,7 @@ class ProfileExtractor:
             )
         return self._client
 
-    async def extract_profiles(self, search_results: List[SearchResult], platform: str) -> List[ExtractedProfile]:
+    async def extract_profiles(self, search_results: list[SearchResult], platform: str) -> list[ExtractedProfile]:
         profiles = []
         
         for result in search_results:
@@ -38,7 +38,7 @@ class ProfileExtractor:
         
         return profiles
 
-    async def _extract_single_profile(self, result: SearchResult, platform: str) -> Optional[ExtractedProfile]:
+    async def _extract_single_profile(self, result: SearchResult, platform: str) -> ExtractedProfile | None:
         name = self._extract_name_from_title(result.title, platform)
         
         if not name or len(name) < 2:
@@ -86,7 +86,7 @@ class ProfileExtractor:
             raw_data=result.raw_data
         )
 
-    def _extract_name_from_title(self, title: str, platform: str) -> Optional[str]:
+    def _extract_name_from_title(self, title: str, platform: str) -> str | None:
         if not title:
             return None
         
@@ -122,7 +122,7 @@ class ProfileExtractor:
         
         return title[:100] if title else None
 
-    def _extract_location(self, bio: str, raw_data: dict) -> Optional[str]:
+    def _extract_location(self, bio: str, raw_data: dict) -> str | None:
         if not bio:
             return None
         
@@ -138,31 +138,31 @@ class ProfileExtractor:
         
         return None
 
-    def _extract_email_from_snippet(self, text: str) -> Optional[str]:
+    def _extract_email_from_snippet(self, text: str) -> str | None:
         if not text:
             return None
         emails = re.findall(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b', text)
         return emails[0] if emails else None
 
-    def _extract_phone_from_snippet(self, text: str) -> Optional[str]:
+    def _extract_phone_from_snippet(self, text: str) -> str | None:
         if not text:
             return None
         phones = re.findall(r'(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}', text)
         return phones[0] if phones else None
 
-    def _extract_whatsapp_from_url(self, url: str) -> Optional[str]:
+    def _extract_whatsapp_from_url(self, url: str) -> str | None:
         match = re.search(r'(?:https?://)?(?:wa\.me|whatsapp\.com)/([^\s\)\"\'>]+)', url, re.IGNORECASE)
         if match:
             return f"https://wa.me/{match.group(1)}"
         return None
 
-    def _extract_whatsapp_from_content(self, content: str) -> Optional[str]:
+    def _extract_whatsapp_from_content(self, content: str) -> str | None:
         matches = re.findall(r'(?:https?://)?(?:wa\.me|whatsapp\.com)/([^\s\)\"\'>]+)', content, re.IGNORECASE)
         if matches:
             return f"https://wa.me/{matches[0]}"
         return None
 
-    async def _fetch_page_content(self, url: str) -> Optional[str]:
+    async def _fetch_page_content(self, url: str) -> str | None:
         if not self._is_safe_url(url):
             logger.debug("Skipping unsafe URL")
             return None
@@ -180,7 +180,7 @@ class ProfileExtractor:
             
             if response.status_code == 200:
                 return response.text[:10000]
-        except (httpx.RequestError, httpx.HTTPStatusError) as e:
+        except (httpx.RequestError, httpx.HTTPStatusError):
             logger.debug("Failed to fetch page content")
         return None
 
@@ -206,7 +206,7 @@ class ProfileExtractor:
             except ValueError:
                 pass
             
-            blocked_hosts = {"localhost", "127.0.0.1", "0.0.0.0", "::1", "localhost.localdomain"}
+            blocked_hosts = {"localhost", "127.0.0.1", "::1", "localhost.localdomain"}
             if host.lower() in blocked_hosts:
                 return False
             
@@ -214,7 +214,7 @@ class ProfileExtractor:
         except Exception:
             return False
 
-    def _extract_bio_from_page(self, html: str, platform: str) -> Optional[str]:
+    def _extract_bio_from_page(self, html: str, platform: str) -> str | None:
         try:
             soup = BeautifulSoup(html, 'html.parser')
             

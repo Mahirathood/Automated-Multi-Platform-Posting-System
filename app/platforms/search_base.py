@@ -1,13 +1,14 @@
 from abc import ABC, abstractmethod
-from typing import List, Optional
-from app.schemas import SearchResult
+
 import httpx
+
+from app.schemas import SearchResult
 
 
 class BaseSearchPlatform(ABC):
     def __init__(self, name: str):
         self.name = name
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
         self._limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
 
     @property
@@ -21,7 +22,7 @@ class BaseSearchPlatform(ABC):
         return self._client
 
     @abstractmethod
-    async def search(self, query: str, location: dict, max_results: int = 10) -> List[SearchResult]:
+    async def search(self, query: str, location: dict, max_results: int = 10) -> list[SearchResult]:
         pass
 
     def _build_location_query(self, location: dict) -> str:

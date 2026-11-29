@@ -1,7 +1,8 @@
 import httpx
+
+from app.config import get_settings
 from app.platforms.base import BasePlatform
 from app.schemas import PlatformResult
-from app.config import get_settings
 
 
 class FacebookPlatform(BasePlatform):
@@ -43,9 +44,9 @@ class FacebookPlatform(BasePlatform):
                 return self._create_result(status="failed", error=error_msg)
 
         except httpx.RequestError as e:
-            return self._create_result(status="failed", error=f"Network error: {str(e)}")
+            return self._create_result(status="failed", error=f"Network error: {e!s}")
         except Exception as e:
-            return self._create_result(status="failed", error=f"Unexpected error: {str(e)}")
+            return self._create_result(status="failed", error=f"Unexpected error: {e!s}")
 
     def _is_configured(self) -> bool:
         return bool(self.settings.facebook_access_token and self.settings.facebook_page_id)

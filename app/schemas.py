@@ -1,7 +1,6 @@
-from datetime import datetime
-from typing import Optional, List
-from pydantic import BaseModel, Field, HttpUrl, field_validator
 import re
+
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 
 class PostRequest(BaseModel):
@@ -22,16 +21,16 @@ class PostRequest(BaseModel):
 class PlatformResult(BaseModel):
     platform: str
     status: str = Field(..., pattern="^(success|failed)$")
-    posted_url: Optional[HttpUrl] = None
+    posted_url: HttpUrl | None = None
     public_access: bool = False
-    date: Optional[str] = None
-    time: Optional[str] = None
-    error: Optional[str] = None
+    date: str | None = None
+    time: str | None = None
+    error: str | None = None
 
 
 class PostResponse(BaseModel):
     success: bool
-    results: List[PlatformResult]
+    results: list[PlatformResult]
 
 
 class SocialLink(BaseModel):
@@ -41,8 +40,8 @@ class SocialLink(BaseModel):
 
 class Prospect(BaseModel):
     name: str
-    location: Optional[str] = None
-    social_link: List[SocialLink] = Field(default_factory=list)
+    location: str | None = None
+    social_link: list[SocialLink] = Field(default_factory=list)
 
 
 class ProspectDiscoveryRequest(BaseModel):
@@ -53,7 +52,7 @@ class ProspectDiscoveryResponse(BaseModel):
     success: bool
     query: str
     total_prospects: int
-    prospects: List[Prospect]
+    prospects: list[Prospect]
 
 
 class QueryUnderstanding(BaseModel):
@@ -67,18 +66,18 @@ class SearchResult(BaseModel):
     platform: str
     title: str
     url: str
-    snippet: Optional[str] = None
-    raw_data: Optional[dict] = None
+    snippet: str | None = None
+    raw_data: dict | None = None
 
 
 class ExtractedProfile(BaseModel):
     name: str
     platform: str
     profile_url: str
-    location: Optional[str] = None
-    bio: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
-    whatsapp: Optional[str] = None
+    location: str | None = None
+    bio: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    whatsapp: str | None = None
     confidence: float = 0.0
-    raw_data: Optional[dict] = None
+    raw_data: dict | None = None

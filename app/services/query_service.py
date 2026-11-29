@@ -1,7 +1,7 @@
 import logging
-from typing import List, Optional
-from app.services.llm_service import LLMService
+
 from app.schemas import QueryUnderstanding
+from app.services.llm_service import LLMService
 
 logger = logging.getLogger(__name__)
 
@@ -10,7 +10,7 @@ class QueryService:
     def __init__(self):
         self.llm_service = LLMService()
 
-    async def understand_query(self, query: str) -> Optional[QueryUnderstanding]:
+    async def understand_query(self, query: str) -> QueryUnderstanding | None:
         logger.info(f"Understanding query: {query}")
         understanding = await self.llm_service.understand_query(query)
         
@@ -77,7 +77,7 @@ class QueryService:
             target_type=target_type
         )
 
-    def generate_search_queries(self, understanding: QueryUnderstanding, platforms: List[str]) -> dict:
+    def generate_search_queries(self, understanding: QueryUnderstanding, platforms: list[str]) -> dict:
         location_str = " ".join(filter(None, [
             understanding.location.get("city"),
             understanding.location.get("state"),

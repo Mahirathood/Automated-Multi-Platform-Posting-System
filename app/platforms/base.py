@@ -1,14 +1,15 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Optional
-from app.schemas import PlatformResult
+
 import httpx
+
+from app.schemas import PlatformResult
 
 
 class BasePlatform(ABC):
     def __init__(self, name: str):
         self.name = name
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
         self._limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
 
     @property
@@ -28,9 +29,9 @@ class BasePlatform(ABC):
     def _create_result(
         self,
         status: str,
-        posted_url: Optional[str] = None,
+        posted_url: str | None = None,
         public_access: bool = False,
-        error: Optional[str] = None
+        error: str | None = None
     ) -> PlatformResult:
         now = datetime.now()
         return PlatformResult(
